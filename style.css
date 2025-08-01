@@ -1,0 +1,144 @@
+/* HRI badge */
+.hri-badge {
+    display: inline-block;
+    background: linear-gradient(90deg,#ffb347,#ff3b30);
+    color: #fff;
+    font-size: 0.95rem;
+    font-weight: 600;
+    border-radius: 8px;
+    padding: 2px 10px;
+    margin-left: 8px;
+    box-shadow: 0 2px 8px #ff3b3040;
+    letter-spacing: 0.5px;
+}
+.hri-badge.low { background: linear-gradient(90deg,#10b981,#2563eb); }
+.hri-badge.medium { background: linear-gradient(90deg,#facc15,#fb923c); }
+.hri-badge.high { background: linear-gradient(90deg,#ffb347,#ff3b30); }
+
+/* Green/Blue infra marker */
+.infra-marker {
+    border: 2px solid #10b981;
+    background: linear-gradient(135deg,#10b981 60%,#2563eb 100%);
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    box-shadow: 0 0 12px #10b98188, 0 0 8px #2563eb55;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.infra-marker svg {
+    width: 16px;
+    height: 16px;
+}
+/* Weather card styles */
+.weather-card {
+    position: absolute;
+    top: 30px;
+    right: 30px;
+    min-width: 180px;
+    background: rgba(255,255,255,0.97);
+    border-radius: 14px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.13);
+    padding: 16px 22px 12px 22px;
+    z-index: 1002;
+    font-size: 1.05rem;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    animation: fadeInDown 1.2s cubic-bezier(.39,.575,.56,1.000) both;
+}
+.weather-main {
+    display: flex;
+    align-items: center;
+    margin: 6px 0 2px 0;
+}
+.weather-icon {
+    width: 38px;
+    height: 38px;
+    display: inline-block;
+    margin-right: 10px;
+    vertical-align: middle;
+}
+.weather-temp {
+    font-size: 1.7rem;
+    font-weight: 600;
+    color: #2563eb;
+    margin-right: 6px;
+}
+.weather-location {
+    font-weight: 500;
+    color: #1e293b;
+    font-size: 1.1rem;
+}
+.weather-desc {
+    color: #475569;
+    font-size: 1rem;
+    margin-top: 2px;
+}
+/* Creative animated pulsing for heat/cool spots */
+.leaflet-marker-icon.pulse {
+    animation: pulse 1.2s infinite;
+    box-shadow: 0 0 0 0 rgba(255,59,48,0.5);
+}
+.leaflet-marker-icon.pulse.cool {
+    animation: pulse-cool 1.2s infinite;
+    box-shadow: 0 0 0 0 rgba(37,99,235,0.5);
+}
+@keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(255,59,48,0.5); }
+    70% { box-shadow: 0 0 0 16px rgba(255,59,48,0); }
+    100% { box-shadow: 0 0 0 0 rgba(255,59,48,0); }
+}
+@keyframes pulse-cool {
+    0% { box-shadow: 0 0 0 0 rgba(37,99,235,0.5); }
+    70% { box-shadow: 0 0 0 16px rgba(37,99,235,0); }
+    100% { box-shadow: 0 0 0 0 rgba(37,99,235,0); }
+}
+
+/* Animated user marker */
+.leaflet-marker-icon.userpulse {
+    animation: userpulse 1.2s infinite;
+    box-shadow: 0 0 0 0 rgba(16,185,129,0.5);
+}
+@keyframes userpulse {
+    0% { box-shadow: 0 0 0 0 rgba(16,185,129,0.5); }
+    70% { box-shadow: 0 0 0 16px rgba(16,185,129,0); }
+    100% { box-shadow: 0 0 0 0 rgba(16,185,129,0); }
+}
+
+/* Map glow effect */
+#map {
+    box-shadow: 0 0 40px 0 #2563eb55, 0 0 0 8px #fff8;
+    border-radius: 18px;
+    margin: 0 auto;
+    transition: box-shadow 0.5s;
+}
+
+/* Header animation */
+.custom-header {
+    animation: fadeInDown 1.2s cubic-bezier(.39,.575,.56,1.000) both;
+}
+@keyframes fadeInDown {
+    0% { opacity: 0; transform: translateY(-40px) translateX(-50%); }
+    100% { opacity: 1; transform: translateY(0) translateX(-50%); }
+}
+
+/* Button hover effect */
+.leaflet-control-locate:hover {
+    background: #10b981 !important;
+    color: #fff !important;
+    box-shadow: 0 4px 16px #10b98144;
+    transform: scale(1.08);
+    transition: all 0.2s;
+}
+
+/* Legend pop effect */
+.legend {
+    animation: popIn 1.2s cubic-bezier(.39,.575,.56,1.000) 0.5s both;
+}
+@keyframes popIn {
+    0% { opacity: 0; transform: scale(0.8); }
+    100% { opacity: 1; transform: scale(1); }
+}
+/* Additional creative styles can be added here if needed */

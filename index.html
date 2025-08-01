@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chennai Urban Heat & Cool Mapper</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #f8fafc;
+        }
+        /* --- Existing Styles --- */
+        #map {
+            height: 100vh;
+            width: 100vw;
+            z-index: 1;
+        }
+        /* .custom-header styles removed */
+        .leaflet-control-locate {
+            background: #fff !important;
+            border-radius: 8px !important;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        .legend {
+            position: absolute;
+            bottom: 30px;
+            left: 30px;
+            background: rgba(255,255,255,0.95);
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            padding: 14px 22px;
+            z-index: 1001;
+            font-size: 1rem;
+        }
+        .legend span {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+        .legend .heat {
+            background: #ff3b30;
+        }
+        .legend .cool {
+            background: #2563eb;
+        }
+        .legend .user {
+            background: #10b981;
+        }
+        .leaflet-routing-container {
+            border-radius: 12px !important;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.10) !important;
+        }
+        @media (max-width: 600px) {
+            .weather-card, #destWeatherCard {
+                top: 10px !important;
+                right: 10px !important;
+                min-width: 140px;
+                padding: 12px 10px;
+                font-size: 0.95em;
+            }
+            .legend {
+                left: 6px;
+                bottom: 6px;
+                padding: 6px 8px;
+                font-size: 0.85em;
+            }
+            #infoBtn {
+                top: 10px !important;
+                left: 10px !important;
+                width: 38px !important;
+                height: 38px !important;
+                font-size: 1.2em !important;
+            }
+            #landingModal > div, #infoModal > div {
+                padding: 18px 8px 12px 8px !important;
+                max-width: 98vw !important;
+            }
+        }
+        /* --- Creative Effects & Modern UI --- */
+        .colorful-bg {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            z-index: 0;
+            pointer-events: none;
+            background: linear-gradient(120deg, #f472b6 0%, #60a5fa 100%);
+            opacity: 0.7;
+            animation: bgMove 12s ease-in-out infinite alternate;
+        }
+        @keyframes bgMove {
+            0% { filter: hue-rotate(0deg) brightness(1); }
+            100% { filter: hue-rotate(40deg) brightness(1.1); }
+        }
+        .weather-card {
+            position: absolute;
+            top: 30px;
+            right: 30px;
+            background: rgba(255,255,255,0.25);
+            border-radius: 18px;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.18);
+            backdrop-filter: blur(10px) saturate(1.5);
+            -webkit-backdrop-filter: blur(10px) saturate(1.5);
+            border: 1.5px solid rgba(255,255,255,0.25);
+            padding: 20px 32px;
+            z-index: 1002;
+            min-width: 180px;
+            font-size: 1.1rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            transition: box-shadow 0.3s;
+        }
+        .weather-card:hover {
+            box-shadow: 0 8px 40px 0 rgba(31, 38, 135, 0.28);
+        }
+        .legend {
+            position: absolute;
+            bottom: 30px;
+            left: 30px;
+            background: rgba(255,255,255,0.18);
+            border-radius: 14px;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.12);
+            backdrop-filter: blur(8px) saturate(1.3);
+            -webkit-backdrop-filter: blur(8px) saturate(1.3);
+            border: 1.5px solid rgba(255,255,255,0.18);
+            padding: 18px 28px;
+            z-index: 1001;
+            font-size: 1.08rem;
+            animation: floatLegend 4s ease-in-out infinite alternate;
+        }
+        @keyframes floatLegend {
+            0% { transform: translateY(0); box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.12); }
+            100% { transform: translateY(-10px); box-shadow: 0 16px 48px 0 rgba(31, 38, 135, 0.18); }
+        }
+        .legend span {
+            display: inline-block;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            margin-right: 10px;
+            vertical-align: middle;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.10);
+            border: 2px solid #fff;
+        }
+        /* Hide only the Leaflet Routing Machine's right-side panel, not the route line */
+        .leaflet-routing-container {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- Landing Modal -->
+    <div id="landingModal" style="position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(30,41,59,0.85);z-index:2000;display:flex;align-items:center;justify-content:center;">
+        <div style="background:rgba(255,255,255,0.95);border-radius:22px;box-shadow:0 8px 40px #2563eb33;padding:38px 32px 32px 32px;max-width:420px;text-align:center;position:relative;">
+            <h1 style="margin:0 0 10px 0;font-size:2.1em;color:#2563eb;letter-spacing:0.5px;">Chennai Urban Heat & Cool Mapper</h1>
+            <p style="font-size:1.13em;color:#222;margin-bottom:18px;">Explore Chennai's heat and cool spots, get real-time weather and HRI, and navigate to the coolest places. Built for the Hackathon 2025!</p>
+            <div style="margin-bottom:18px;font-size:1.05em;color:#444;">Team: <b>Urban Innovators</b></div>
+            <button id="closeLanding" style="background:#2563eb;color:#fff;padding:10px 28px;border:none;border-radius:8px;font-size:1.1em;cursor:pointer;box-shadow:0 2px 8px #2563eb33;">Start Exploring</button>
+        </div>
+    </div>
+    <!-- Floating Info Button -->
+    <button id="infoBtn" style="position:fixed;top:30px;left:30px;z-index:2001;background:#2563eb;color:#fff;border:none;border-radius:50%;width:48px;height:48px;box-shadow:0 2px 12px #2563eb33;font-size:1.7em;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background 0.2s;">&#8505;</button>
+    <!-- Project Info Modal -->
+    <div id="infoModal" style="display:none;position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(30,41,59,0.82);z-index:2100;align-items:center;justify-content:center;">
+        <div style="background:rgba(255,255,255,0.97);border-radius:22px;box-shadow:0 8px 40px #2563eb33;padding:36px 32px 28px 32px;max-width:440px;text-align:left;position:relative;">
+            <button id="closeInfo" style="position:absolute;top:18px;right:18px;background:#2563eb;color:#fff;border:none;border-radius:50%;width:32px;height:32px;font-size:1.2em;cursor:pointer;">&times;</button>
+            <h2 style="margin-top:0;color:#2563eb;font-size:1.5em;">About This Project</h2>
+            <p style="color:#222;font-size:1.08em;">The <b>Chennai Urban Heat & Cool Mapper</b> helps you explore heat and cool spots in Chennai, get real-time weather and Heat Risk Index (HRI), and navigate to the coolest places using live routing and weather data.</p>
+            <h3 style="color:#2563eb;font-size:1.13em;margin-bottom:6px;">How to Use</h3>
+            <ul style="color:#222;font-size:1.05em;padding-left:20px;margin-top:0;">
+                <li>Use the search bar to find any place and get navigation with live weather.</li>
+                <li>Click the location button to find your position and route to the nearest cool spot.</li>
+                <li>Red and blue/green spots show heat and cool areas with HRI and infrastructure info.</li>
+                <li>Weather cards show current and destination weather.</li>
+            </ul>
+            <h3 style="color:#2563eb;font-size:1.13em;margin-bottom:6px;">Contact</h3>
+            <p style="color:#222;font-size:1.05em;">Team Urban Innovators<br>Email: <a href="mailto:urbaninnovators@hackathon.com" style="color:#2563eb;">urbaninnovators@hackathon.com</a></p>
+        </div>
+    </div>
+    <div class="colorful-bg"></div>
+    <div id="map"></div>
+    <div class="weather-card" id="weatherCard" style="display:none;">
+        <div class="weather-location" id="weatherLocation"></div>
+        <div class="weather-main">
+            <span class="weather-icon" id="weatherIcon"></span>
+            <span class="weather-temp" id="weatherTemp"></span>
+        </div>
+        <div class="weather-desc" id="weatherDesc"></div>
+    </div>
+    <div class="weather-card" id="destWeatherCard" style="display:none;top:120px;">
+        <div class="weather-location" id="destWeatherLocation"></div>
+        <div class="weather-main">
+            <span class="weather-icon" id="destWeatherIcon"></span>
+            <span class="weather-temp" id="destWeatherTemp"></span>
+        </div>
+        <div class="weather-desc" id="destWeatherDesc"></div>
+    </div>
+    <div class="legend">
+        <div><span class="heat"></span> Heat Spot</div>
+        <div><span class="cool"></span> Cool Spot</div>
+        <div><span class="user"></span> You</div>
+    </div>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet-search/dist/leaflet-search.min.css" />
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet-routing-machine@latest/dist/leaflet-routing-machine.js"></script>
+    <script src="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.js"></script>
+    <script src="https://unpkg.com/leaflet-search/dist/leaflet-search.min.js"></script>
+    <script src="script.js"></script>
+    <footer style="position:fixed;bottom:0;left:0;width:100vw;background:rgba(37,99,235,0.13);color:#222;text-align:center;padding:10px 0;font-size:1.05em;z-index:1200;backdrop-filter:blur(6px);">
+        Chennai Urban Heat & Cool Mapper &copy; 2025 | Built for Hackathon 2025 by Urban Innovators
+    </footer>
+    <script>
+    // Landing modal logic
+    document.getElementById('closeLanding').onclick = function() {
+        document.getElementById('landingModal').style.display = 'none';
+        document.getElementById('infoBtn').style.display = 'none'; // Hide info button after landing
+    };
+    // Info modal logic
+    document.getElementById('infoBtn').onclick = function() {
+        document.getElementById('infoModal').style.display = 'flex';
+    };
+    document.getElementById('closeInfo').onclick = function() {
+        document.getElementById('infoModal').style.display = 'none';
+    };
+    </script>
+</body>
+</html>
